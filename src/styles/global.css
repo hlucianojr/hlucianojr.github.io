@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Sync native browser UI (scrollbars, form controls) with Light-first + Dark toggle */
+:root {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+html.dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Consistent accessible focus indicators */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+html.dark :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #60a5fa;
+}
+
+/* Screen-reader utility matching modern-web-guidance */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible FAQ Accordion using native <details> & <summary> */
+.faq-accordion details {
+  border-radius: 0.75rem;
+}
+
+.faq-accordion summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion .faq-chevron {
+  transition: transform 0.2s ease;
+}
+
+.faq-accordion details[open] .faq-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-accordion .faq-chevron {
+    transition: none;
+  }
+}
+
+.faq-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Validate form inputs only after user interaction (:user-invalid) */
+.inquiry-form .field-error {
+  display: none;
+}
+
+.inquiry-form :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+html.dark .inquiry-form :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #f87171;
+  background-color: rgba(127, 29, 29, 0.2);
+}
+
+.inquiry-form :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: flex;
+}
+
+.inquiry-form :is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: #059669;
+}
+
+html.dark .inquiry-form :is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: #34d399;
+}

@@ -1,68 +1,209 @@
 ---
+import { siteConfig } from '../config/site';
+import {
+  getDictionary,
+  localizedPath,
+  getAlternateUrl,
+  getBookingHref,
+  isExternalUrl,
+  type Locale,
+} from '../i18n/utils';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = getDictionary(lang);
+
 const navLinks = [
-  { href: '/', label: 'Inicio' },
-  { href: '/about', label: 'Sobre Mí' },
-  { href: '/insights', label: 'Perspectivas' },
-  { href: '/contact', label: 'Contacto' },
+  { href: localizedPath('/', lang), label: t.nav.home, exact: true },
+  { href: localizedPath('/services', lang), label: t.nav.services, exact: false },
+  { href: localizedPath('/about', lang), label: t.nav.about, exact: false },
+  { href: localizedPath('/insights', lang), label: t.nav.insights, exact: false },
+  { href: localizedPath('/contact', lang), label: t.nav.contact, exact: false },
 ];
-const currentPath = Astro.url.pathname;
+
+const normalize = (p: string) => p.replace(/\/+$/, '') || '/';
+const currentPath = normalize(Astro.url.pathname);
+
+const isActive = (href: string, exact: boolean) => {
+  const target = normalize(href);
+  if (exact) return currentPath === target;
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
+
+const altLang: Locale = lang === 'en' ? 'es' : 'en';
+const altHref = getAlternateUrl(Astro.url.pathname, altLang);
+const bookingHref = getBookingHref(lang);
+const bookingExternal = isExternalUrl(bookingHref);
 ---
-<header class="sticky top-0 z-50 bg-[#0a0f1e]/95 backdrop-blur border-b border-gray-800">
+<header class="sticky top-0 z-50 bg-white/95 dark:bg-navy/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16">
-      <a href="/" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">HL</div>
-        <span class="text-white font-semibold text-lg hidden sm:block">Hector Luciano</span>
+    <div class="flex items-center justify-between h-16 gap-3">
+      <a href={localizedPath('/', lang)} class="flex items-center gap-3 group shrink-0">
+        <span
+          aria-hidden="true"
+          class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-600 flex items-center justify-center text-white font-bold text-base shadow-sm"
+        >
+          {siteConfig.brand.monogram}
+        </span>
+        <div class="hidden sm:flex flex-col leading-tight">
+          <span class="text-slate-900 dark:text-white font-bold text-base tracking-tight">
+            {siteConfig.brand.name}
+          </span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Tampa Bay • AI Consulting
+          </span>
+        </div>
       </a>
-      <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
-        {navLinks.map(link => (
+
+      <nav class="flex items-center gap-1 sm:gap-2" aria-label={t.nav.ariaLabel}>
+        <ul class="hidden lg:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const active = isActive(link.href, link.exact);
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15 font-semibold underline decoration-2 underline-offset-4'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <!-- Language Switcher (EN | ES) -->
+        <a
+          href={altHref}
+          hreflang={altLang}
+          aria-label={t.nav.switchLangLabel}
+          title={t.nav.switchLangLabel}
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <span class={lang === 'en' ? 'text-blue-700 dark:text-blue-400' : 'text-slate-400'}>EN</span>
+          <span aria-hidden="true" class="text-slate-300 dark:text-slate-600">/</span>
+          <span class={lang === 'es' ? 'text-blue-700 dark:text-blue-400' : 'text-slate-400'}>ES</span>
+        </a>
+
+        <!-- Light/Dark Theme Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <!-- Shown in Light Mode -> action switches to Dark -->
+          <span class="inline-flex items-center dark:hidden">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <span class="sr-only">{t.nav.themeToDark}</span>
+          </span>
+          <!-- Shown in Dark Mode -> action switches to Light -->
+          <span class="hidden dark:inline-flex items-center">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <span class="sr-only">{t.nav.themeToLight}</span>
+          </span>
+        </button>
+
+        <!-- Primary CTA -->
+        <a
+          href={bookingHref}
+          target={bookingExternal ? '_blank' : undefined}
+          rel={bookingExternal ? 'noopener noreferrer' : undefined}
+          class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors"
+        >
+          {t.nav.bookCta}
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          aria-label={t.nav.mobileMenuToggle}
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="lg:hidden hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-navy">
+    <div class="px-4 py-3 space-y-1">
+      {navLinks.map((link) => {
+        const active = isActive(link.href, link.exact);
+        return (
           <a
             href={link.href}
-            class={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              currentPath === link.href
-                ? 'text-blue-400 bg-blue-500/10'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+            aria-current={active ? 'page' : undefined}
+            class={`block px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              active
+                ? 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15 font-semibold border-l-4 border-blue-600 dark:border-blue-400'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             {link.label}
           </a>
-        ))}
-      </nav>
-      <button
-        id="mobile-menu-btn"
-        class="md:hidden p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
-        aria-label="Toggle mobile menu"
-        aria-expanded="false"
-      >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-    </div>
-  </div>
-  <div id="mobile-menu" class="md:hidden hidden border-t border-gray-800">
-    <div class="px-4 py-3 space-y-1">
-      {navLinks.map(link => (
+        );
+      })}
+      <div class="pt-2">
         <a
-          href={link.href}
-          class={`block px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-            currentPath === link.href
-              ? 'text-blue-400 bg-blue-500/10'
-              : 'text-gray-400 hover:text-white hover:bg-gray-800'
-          }`}
+          href={bookingHref}
+          target={bookingExternal ? '_blank' : undefined}
+          rel={bookingExternal ? 'noopener noreferrer' : undefined}
+          class="block w-full text-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors"
         >
-          {link.label}
+          {t.nav.bookCta}
         </a>
-      ))}
+      </div>
     </div>
   </div>
 </header>
 
 <script>
-  const btn = document.getElementById('mobile-menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => {
-    const isOpen = menu?.classList.toggle('hidden') === false;
-    btn.setAttribute('aria-expanded', String(isOpen));
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  menuBtn?.addEventListener('click', () => {
+    const isOpen = mobileMenu?.classList.toggle('hidden') === false;
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  const applyTheme = (theme: 'light' | 'dark') => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  };
+
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle?.addEventListener('click', () => {
+    const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem('hl-theme', nextTheme);
+    } catch {
+      // Storage unavailable; theme still applied for current session
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'hl-theme') {
+      applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
+    }
   });
 </script>

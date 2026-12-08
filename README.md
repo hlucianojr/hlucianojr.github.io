@@ -1,41 +1,37 @@
-# hlucianojr.github.io
+# Hector Luciano — Tampa Bay Small Business AI Consulting (`hlucianojr.github.io`)
 
-> **Nota:** Este sitio está en español. / **Note:** This site is in Spanish.
+Bilingual (**English-first** at `/` with full **Spanish** mirror at `/es/`) Astro 5 + Tailwind CSS static consulting site deployed to GitHub Pages.
 
-Bienvenido. Este es mi sitio público donde exploro el mundo de las Plataformas Internas de Desarrollo, la Arquitectura en Azure/Google Cloud, el Futuro de los Agentes de IA y el Liderazgo. Juntos, profundizaremos en soluciones y tecnologías innovadoras.
+Showcases independent AI consulting services for **Tampa Bay, FL small businesses** and partner agencies—bringing **26+ years of enterprise IT, AI training, integration architecture, AI workflow automation, and technical presales** experience directly to local teams.
 
-## About Me
+## Site Structure
 
-### Cloud and App Solution Architect
+- `/` & `/es/` — SMB consulting homepage (Hero, Authority Strip, Shadow AI vs. Governed Workflows, 4 Capabilities, OpenWorks-aligned Tampa Bay callout, 4 Illustrative SMB Workflow Blueprints, 3-Step Delivery, Latest Insights, CTA).
+- `/services` & `/es/services` — 4 Productized Fixed-Scope Packages, dedicated **For Agencies & Partners: Technical Presales** block, and Security/Ownership FAQ (`Service` + `FAQPage` JSON-LD).
+- `/about` & `/es/about` — Enterprise-to-SMB story, drop-in headshot slot, updated 4-group capabilities grid, and Tampa Bay service area.
+- `/insights` & `/es/insights` — Locale-filtered playbooks & technical articles with interactive topic filtering and dual RSS feeds (`/rss.xml` and `/es/rss.xml`). Legacy Spanish `/insights/<slug>` URLs redirect automatically to `/es/insights/<slug>`.
+- `/contact` & `/es/contact` — Booking calendar CTA, accessible static inquiry form (`?service=` pre-selection + EN/ES preference), and direct email/LinkedIn/GitHub links.
 
-This section provides a brief overview of my experience and areas of expertise.
+## Quick Configuration (`src/config/site.ts`)
 
-I am passionate about helping businesses navigate the complexities of cloud migration and unlock its potential for growth.
+All live business details are centralized in `src/config/site.ts`:
 
-### Skills & Experience
+1. **Booking Calendar:** Set `contact.bookingUrl` to your Calendly, Cal.com, or Google Calendar Appointment Schedule URL.
+2. **Contact Form:** Set `contact.formAction` to your Formspree (`https://formspree.io/f/...`) or Web3Forms (`https://api.web3forms.com/submit` + `web3formsKey`) endpoint. While blank, the form gracefully generates a pre-filled `mailto:` draft.
+3. **Business Email:** Update `contact.email`.
+4. **Headshot (Optional):** Drop your photo at `public/images/hector.jpg` and set `profile.hasHeadshot = true`.
+5. **Testimonials (Optional):** Add verified client quotes to the `testimonials` array to automatically unhide the Testimonials section on the homepage.
+6. **Analytics (Optional):** Set `analytics.plausibleDomain` to enable privacy-friendly Plausible analytics.
 
-- Over 24 years of experience in the IT industry helping companies leverage cloud technologies for success.
-- Proven track record in B2C Identity, Mobile Development, App Modernization, and IoT solutions.
-- Adept at managing client delivery efforts and strategic initiatives.
-- Experienced in building and growing high-performing internal development teams.
-- Provide technical and architectural guidance across diverse projects.
-- A strong background in various technologies including:
-  - Azure Cloud
-  - Google Cloud Platform (GCP)
-  - Apigee X
-  - MAUI Mobile Development
+## Local Development
 
-### Newly Trained in AI, AI Agents, and LangChain:
+```bash
+npm ci
+npm run dev      # Local dev server at http://localhost:4321
+npm run build    # Static production build into dist/
+npm run preview  # Preview built output locally
+```
 
-- **AI (Artificial Intelligence):** Expertise in developing intelligent systems that can perform tasks that typically require human intelligence, such as speech recognition, decision-making, and language translation.
-- **AI Agents:** Skilled in creating autonomous entities that interact with their environment and users to achieve specific goals. AI Agents are crucial for automating complex tasks and improving customer experiences.
-- **LangChain:** Proficient with LangChain, a framework for developing language models that can understand and generate human language. LangChain is instrumental in advancing natural language processing capabilities.
+## Deployment
 
-### Passion
-
-I am passionate about helping businesses navigate the complexities of cloud migration and unlock its potential for growth. Additionally, my new training in AI and related technologies empowers me to deliver cutting-edge solutions.
-
-## Blog Posts
-
-- [Introducing Google ADK for Intelligent AI Agents](blog/en/Introducing_Google_ADK_for_Intelligent_AI_Agents.md)
-- [Microsoft Build 2025: The Agentic Web and the AI Development Shift](blog/en/Microsoft_Build_2025_Agentic_Web_and_AI_DevelopmentShift.html)
+Pushes to `main` automatically build and deploy `dist/` via `.github/workflows/deploy.yml` (Node 20 + GitHub Pages).

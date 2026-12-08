@@ -1,48 +1,139 @@
 ---
+import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { siteConfig } from '../config/site';
+import { getDictionary, getAlternateUrl, type Locale } from '../i18n/utils';
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
+  lang?: Locale;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
-const { 
-  title, 
-  description = "Arquitecto Senior de IA y Nube - Perspectivas sobre agentes de IA, arquitectura en la nube y el futuro del desarrollo",
-  image = "/og-image.png"
+
+const {
+  title,
+  description,
+  image = '/og-image.png',
+  lang = 'en',
+  ogType = 'website',
+  jsonLd,
 } = Astro.props;
+
+const t = getDictionary(lang);
+const metaDescription = description ?? t.meta.defaultDescription;
 const canonicalURL = Astro.url.href;
 const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image;
+
+const enAltPath = getAlternateUrl(Astro.url.pathname, 'en');
+const esAltPath = getAlternateUrl(Astro.url.pathname, 'es');
+const enAltUrl = Astro.site ? new URL(enAltPath, Astro.site).toString() : enAltPath;
+const esAltUrl = Astro.site ? new URL(esAltPath, Astro.site).toString() : esAltPath;
+
+const baseSchemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: `${siteConfig.brand.name} — Tampa Bay AI Consulting & Training`,
+    url: siteConfig.siteUrl,
+    image: ogImage,
+    description: t.meta.defaultDescription,
+    founder: {
+      '@type': 'Person',
+      name: siteConfig.brand.name,
+      jobTitle: 'Principal AI Solutions Architect & Enterprise AI Trainer',
+      sameAs: [siteConfig.contact.linkedinUrl, siteConfig.contact.githubUrl],
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: siteConfig.location.city,
+      addressRegion: siteConfig.location.state,
+      addressCountry: 'US',
+    },
+    areaServed: siteConfig.location.areaServed.map((place) => ({
+      '@type': 'Place',
+      name: place,
+    })),
+    availableLanguage: ['English', 'Spanish'],
+    sameAs: [siteConfig.contact.linkedinUrl, siteConfig.contact.githubUrl],
+  },
+];
+
+const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const allSchemas = [...baseSchemas, ...extraSchemas];
 ---
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title} | Hector Luciano</title>
-  <meta name="description" content={description} />
+  <meta name="color-scheme" content="light" />
+  <script is:inline>
+    (function () {
+      try {
+        var stored = localStorage.getItem('hl-theme');
+        var theme = stored === 'dark' ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch (e) {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <title>{title} | {siteConfig.brand.name}</title>
+  <meta name="description" content={metaDescription} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href={canonicalURL} />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <link rel="alternate" hreflang="en" href={enAltUrl} />
+  <link rel="alternate" hreflang="es" href={esAltUrl} />
+  <link rel="alternate" hreflang="x-default" href={enAltUrl} />
+
+  <meta property="og:type" content={ogType} />
+  <meta property="og:locale" content={lang === 'es' ? 'es_US' : 'en_US'} />
+  <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_US'} />
+  <meta property="og:title" content={`${title} | ${siteConfig.brand.name}`} />
+  <meta property="og:description" content={metaDescription} />
   <meta property="og:image" content={ogImage} />
   <meta property="og:url" content={canonicalURL} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
+  <meta name="twitter:title" content={`${title} | ${siteConfig.brand.name}`} />
+  <meta name="twitter:description" content={metaDescription} />
   <meta name="twitter:image" content={ogImage} />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="sitemap" href="/sitemap-index.xml" />
-  <link rel="alternate" type="application/rss+xml" title="Hector Luciano - Insights" href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Hector Luciano - SMB AI Insights (EN)" href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Hector Luciano - Perspectivas de IA (ES)" href="/es/rss.xml" />
+
+  {siteConfig.analytics.plausibleDomain && (
+    <script
+      defer
+      data-domain={siteConfig.analytics.plausibleDomain}
+      src="https://plausible.io/js/script.js"
+    />
+  )}
+
+  <JsonLd schemas={allSchemas} />
 </head>
-<body class="bg-[#0a0f1e] text-gray-300 font-sans antialiased min-h-screen flex flex-col">
-  <Header />
-  <main class="flex-1">
+<body class="bg-white text-slate-700 dark:bg-navy dark:text-slate-300 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-600/20 selection:text-blue-900 dark:selection:bg-blue-500/30 dark:selection:text-white">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:font-semibold focus:shadow-lg"
+  >
+    {t.skipLink}
+  </a>
+  <Header lang={lang} />
+  <main id="main-content" class="flex-1">
     <slot />
   </main>
-  <Footer />
+  <Footer lang={lang} />
 </body>
 </html>

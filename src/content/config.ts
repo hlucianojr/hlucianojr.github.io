@@ -6,9 +6,12 @@ const insights = defineCollection({
     title: z.string(),
     date: z.date(),
     author: z.string().default('Hector Luciano'),
+    lang: z.enum(['en', 'es']).default('es'),
     tags: z.array(z.string()),
     excerpt: z.string(),
-    pillar: z.enum(['ai', 'cloud', 'future', 'leadership']).optional(),
+    pillar: z
+      .enum(['training', 'workflows', 'architecture', 'strategy', 'ai', 'cloud', 'future', 'leadership'])
+      .optional(),
   }),
 });
 

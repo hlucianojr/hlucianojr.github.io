@@ -3,15 +3,22 @@ import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 
 export async function getStaticPaths() {
-  const insights = await getCollection('insights');
+  const insights = await getCollection('insights', ({ data }) => data.lang === 'en');
   const sorted = insights.sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
-  
+  const stripLocale = (slug: string) => slug.replace(/^en\//, '');
+
   return sorted.map((post, index) => ({
-    params: { slug: post.slug },
+    params: { slug: stripLocale(post.slug) },
     props: {
       post,
-      prevPost: index > 0 ? { slug: sorted[index - 1].slug, title: sorted[index - 1].data.title } : null,
-      nextPost: index < sorted.length - 1 ? { slug: sorted[index + 1].slug, title: sorted[index + 1].data.title } : null,
+      prevPost:
+        index > 0
+          ? { slug: stripLocale(sorted[index - 1].slug), title: sorted[index - 1].data.title }
+          : null,
+      nextPost:
+        index < sorted.length - 1
+          ? { slug: stripLocale(sorted[index + 1].slug), title: sorted[index + 1].data.title }
+          : null,
     },
   }));
 }
@@ -20,7 +27,7 @@ const { post, prevPost, nextPost } = Astro.props;
 const { Content } = await render(post);
 
 const wordCount = post.body.split(/\s+/).length;
-const readingTime = Math.ceil(wordCount / 200);
+const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 ---
 <ArticleLayout
   title={post.data.title}
@@ -29,6 +36,7 @@ const readingTime = Math.ceil(wordCount / 200);
   author={post.data.author}
   tags={post.data.tags}
   readingTime={readingTime}
+  lang="en"
   prevPost={prevPost}
   nextPost={nextPost}
 >

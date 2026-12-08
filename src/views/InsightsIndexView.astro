@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getDictionary, localizedPath, type Locale } from '../i18n/utils';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = getDictionary(lang);
+const ins = t.insights;
+
+const posts = (await getCollection('insights', ({ data }) => data.lang === lang)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const stripLocaleSlug = (slug: string) => slug.replace(/^(en|es)\//, '');
+const activePillars = Array.from(
+  new Set(posts.map((p) => p.data.pillar).filter(Boolean))
+) as Array<keyof typeof ins.pillars>;
+
+const altInsightsHref = lang === 'en' ? '/es/insights' : '/insights';
+---
+<BaseLayout title={ins.pageTitle} description={ins.metaDescription} lang={lang}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div class="max-w-3xl mb-10">
+      <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+        {ins.eyebrow}
+      </p>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+        {ins.title}
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+        {ins.subtitle}
+      </p>
+      <div class="inline-flex flex-wrap items-center gap-2 text-sm px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <span class="text-slate-600 dark:text-slate-400">{ins.spanishArchiveCallout}</span>
+        <a href={altInsightsHref} class="font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+          {ins.spanishArchiveLink}
+        </a>
+      </div>
+    </div>
+
+    <!-- Working Pillar Filter -->
+    {activePillars.length > 1 && (
+      <div class="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter articles by topic">
+        <button
+          type="button"
+          data-pillar-filter="all"
+          aria-pressed="true"
+          class="pillar-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-blue-600 text-white border border-blue-600"
+        >
+          {ins.allPillars}
+        </button>
+        {activePillars.map((pillar) => (
+          <button
+            type="button"
+            data-pillar-filter={pillar}
+            aria-pressed="false"
+            class="pillar-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-500"
+          >
+            {ins.pillars[pillar] ?? pillar}
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div id="insights-list" class="space-y-6">
+      {posts.map((post) => {
+        const words = post.body.split(/\s+/).length;
+        const readingTime = Math.max(1, Math.ceil(words / 200));
+        const cleanSlug = stripLocaleSlug(post.slug);
+        const href = localizedPath(`/insights/${cleanSlug}`, lang);
+        const pillarKey = post.data.pillar as keyof typeof ins.pillars | undefined;
+
+        return (
+          <article
+            data-post-pillar={post.data.pillar ?? 'general'}
+            class="insight-card group p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-400 shadow-sm transition-all"
+          >
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              {pillarKey && ins.pillars[pillarKey] && (
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                  {ins.pillars[pillarKey]}
+                </span>
+              )}
+              {post.data.tags.slice(0, 3).map((tag) => (
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2.5">
+              <a href={href}>{post.data.title}</a>
+            </h2>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+              {post.data.excerpt}
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <div class="flex items-center gap-3">
+                <time datetime={post.data.date.toISOString()}>
+                  {post.data.date.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>{readingTime} {ins.minRead}</span>
+              </div>
+              <a href={href} class="font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+                {t.home.insightsSection.readMore} →
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <p id="insights-empty" class="hidden text-center py-12 text-slate-500 dark:text-slate-400">
+      {ins.emptyState}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.pillar-btn'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.insight-card'));
+  const emptyMsg = document.getElementById('insights-empty');
+
+  const applyFilter = (pillar: string, updateUrl = true) => {
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const match = pillar === 'all' || card.dataset.postPillar === pillar;
+      card.classList.toggle('hidden', !match);
+      if (match) visibleCount += 1;
+    });
+
+    emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+
+    buttons.forEach((btn) => {
+      const active = btn.dataset.pillarFilter === pillar;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('bg-blue-600', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('border-blue-600', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('dark:bg-slate-900', !active);
+      btn.classList.toggle('text-slate-700', !active);
+      btn.classList.toggle('dark:text-slate-300', !active);
+      btn.classList.toggle('border-slate-200', !active);
+      btn.classList.toggle('dark:border-slate-700', !active);
+    });
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (pillar === 'all') url.searchParams.delete('pillar');
+      else url.searchParams.set('pillar', pillar);
+      window.history.replaceState({}, '', url);
+    }
+  };
+
+  if (buttons.length > 0) {
+    const initial = new URLSearchParams(window.location.search).get('pillar');
+    if (initial && buttons.some((b) => b.dataset.pillarFilter === initial)) {
+      applyFilter(initial, false);
+    }
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.dataset.pillarFilter || 'all', true);
+      });
+    });
+  }
+</script>

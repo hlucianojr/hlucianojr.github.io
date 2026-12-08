@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import { getCollection } from 'astro:content';
+import {
+  getDictionary,
+  localizedPath,
+  getBookingHref,
+  isExternalUrl,
+  type Locale,
+} from '../i18n/utils';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = getDictionary(lang);
+const h = t.home;
+
+const allInsights = await getCollection('insights', ({ data }) => data.lang === lang);
+const latestPosts = allInsights
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const stripLocaleSlug = (slug: string) => slug.replace(/^(en|es)\//, '');
+const bookingHref = getBookingHref(lang);
+const bookingExternal = isExternalUrl(bookingHref);
+const servicesHref = localizedPath('/services', lang);
+const insightsHref = localizedPath('/insights', lang);
+const contactHref = localizedPath('/contact', lang);
+
+const pillarTargetMap: Record<string, string> = {
+  training: `${servicesHref}#training`,
+  architecture: `${servicesHref}#sprint`,
+  workflows: `${servicesHref}#sprint`,
+  presales: `${servicesHref}#presales`,
+};
+---
+<BaseLayout title={h.pageTitle} lang={lang}>
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white dark:from-[#0f172a] dark:via-navy dark:to-navy border-b border-slate-200/80 dark:border-slate-800/80">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.09),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(5,150,105,0.07),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.12),transparent_55%)]"
+    ></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-semibold mb-6">
+          <span aria-hidden="true" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>{h.badge}</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12] mb-6">
+          {h.heroTitlePrefix}{' '}
+          <span class="bg-gradient-to-r from-blue-600 to-emerald-600 dark:from-blue-400 dark:to-emerald-400 bg-clip-text text-transparent">
+            {h.heroTitleHighlight}
+          </span>
+        </h1>
+
+        <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed mb-9">
+          {h.heroSubtitle}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href={bookingHref}
+            target={bookingExternal ? '_blank' : undefined}
+            rel={bookingExternal ? 'noopener noreferrer' : undefined}
+            class="px-6 py-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base shadow-sm transition-colors"
+          >
+            {h.primaryCta}
+          </a>
+          <a
+            href={servicesHref}
+            class="px-6 py-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-100 hover:border-blue-500 dark:hover:border-blue-400 hover:text-blue-700 dark:hover:text-white font-semibold text-base transition-colors"
+          >
+            {h.secondaryCta}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authority & Trust Strip -->
+  <section class="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+        {h.stats.map((stat) => (
+          <div class="border-l-2 border-blue-600/70 dark:border-blue-400/70 pl-4">
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              {stat.value}
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-snug">
+              {stat.label}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- The Problem / The Shift -->
+  <section class="py-16 sm:py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+          {h.shift.eyebrow}
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-4">
+          {h.shift.title}
+        </h2>
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+          {h.shift.subtitle}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 sm:p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2.5 mb-5">
+            <span aria-hidden="true" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">{h.shift.beforeTitle}</h3>
+          </div>
+          <ul class="space-y-3.5 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+            {h.shift.beforePoints.map((pt) => (
+              <li class="flex items-start gap-3">
+                <span aria-hidden="true" class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="p-6 sm:p-8 rounded-2xl bg-blue-50/60 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-500/30">
+          <div class="flex items-center gap-2.5 mb-5">
+            <span aria-hidden="true" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">{h.shift.afterTitle}</h3>
+          </div>
+          <ul class="space-y-3.5 text-sm sm:text-base text-slate-700 dark:text-slate-200">
+            {h.shift.afterPoints.map((pt) => (
+              <li class="flex items-start gap-3">
+                <span aria-hidden="true" class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0"></span>
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Core Service Pillars -->
+  <section class="py-16 sm:py-20 bg-slate-50/80 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+            {h.pillarsSection.eyebrow}
+          </p>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
+            {h.pillarsSection.title}
+          </h2>
+          <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            {h.pillarsSection.subtitle}
+          </p>
+        </div>
+        <a
+          href={servicesHref}
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline shrink-0"
+        >
+          <span>{h.pillarsSection.viewAll}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {h.pillars.map((pillar, idx) => (
+          <a
+            href={pillarTargetMap[pillar.id] ?? servicesHref}
+            class="group p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 flex items-center justify-center mb-5">
+                {idx === 0 && (
+                  <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                )}
+                {idx === 3 && (
+                  <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                )}
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2.5">
+                {pillar.title}
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                {pillar.description}
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400">
+              <span>{pillar.cta}</span>
+              <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- OpenWorks-Aligned Local Callout -->
+  <section class="py-16 sm:py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 dark:from-emerald-950/25 dark:via-slate-900/80 dark:to-blue-950/30 p-8 sm:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">
+              {h.openworks.eyebrow}
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4">
+              {h.openworks.title}
+            </h2>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
+              {h.openworks.body}
+            </p>
+            <ul class="space-y-2.5">
+              {h.openworks.bullets.map((bullet) => (
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-200 font-medium">
+                  <svg aria-hidden="true" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="lg:col-span-4 flex lg:justify-end">
+            <a
+              href={bookingHref}
+              target={bookingExternal ? '_blank' : undefined}
+              rel={bookingExternal ? 'noopener noreferrer' : undefined}
+              class="w-full lg:w-auto text-center px-6 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-colors"
+            >
+              {h.openworks.cta}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Illustrative Tampa Bay SMB Workflow Blueprints -->
+  <section class="py-16 sm:py-20 bg-slate-50/80 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+          {h.blueprintsSection.eyebrow}
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
+          {h.blueprintsSection.title}
+        </h2>
+        <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          {h.blueprintsSection.subtitle}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {h.blueprints.map((bp) => (
+          <article class="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                  {bp.sublabel}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  {h.blueprintsSection.badgeLabel}
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">
+                {bp.industry}
+              </h3>
+              <dl class="space-y-3 text-sm">
+                <div>
+                  <dt class="font-semibold text-slate-900 dark:text-slate-200">
+                    {lang === 'es' ? 'Reto Común:' : 'Common Bottleneck:'}
+                  </dt>
+                  <dd class="text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">{bp.challenge}</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold text-slate-900 dark:text-slate-200">
+                    {lang === 'es' ? 'Enfoque OpenAI:' : 'OpenAI Workflow Approach:'}
+                  </dt>
+                  <dd class="text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">{bp.workflow}</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <p class="text-sm font-medium text-emerald-700 dark:text-emerald-400 leading-snug">
+                {bp.outcome}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Delivery Process -->
+  <section class="py-16 sm:py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+          {h.processSection.eyebrow}
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
+          {h.processSection.title}
+        </h2>
+      </div>
+
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {h.processSection.steps.map((step) => (
+          <li class="p-6 sm:p-7 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
+            <div class="text-3xl font-extrabold text-blue-600/80 dark:text-blue-400/90 mb-3">
+              {step.number}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2.5">
+              {step.title}
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {step.description}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Dormant Testimonials (renders automatically when quotes are added in src/config/site.ts) -->
+  <Testimonials lang={lang} />
+
+  <!-- Latest Insights -->
+  {latestPosts.length > 0 && (
+    <section class="py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">
+              {h.insightsSection.eyebrow}
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              {h.insightsSection.title}
+            </h2>
+          </div>
+          <a
+            href={insightsHref}
+            class="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+          >
+            <span>{h.insightsSection.viewAll}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {latestPosts.map((post) => {
+            const cleanSlug = stripLocaleSlug(post.slug);
+            const postHref = localizedPath(`/insights/${cleanSlug}`, lang);
+            return (
+              <article class="group p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-400 shadow-sm transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    {post.data.tags.slice(0, 2).map((tag) => (
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mb-2.5 leading-snug">
+                    <a href={postHref} class="focus:outline-none">
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                    {post.data.excerpt}
+                  </p>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <time datetime={post.data.date.toISOString()}>
+                    {post.data.date.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </time>
+                  <a href={postHref} class="font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+                    {h.insightsSection.readMore} →
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Final Conversion CTA -->
+  <CtaBanner
+    lang={lang}
+    title={h.finalCta.title}
+    subtitle={h.finalCta.subtitle}
+    primaryCta={h.finalCta.primaryCta}
+    secondaryCta={h.finalCta.secondaryCta}
+  />
+</BaseLayout>

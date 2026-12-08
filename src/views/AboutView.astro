@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import {
+  getDictionary,
+  getBookingHref,
+  isExternalUrl,
+  type Locale,
+} from '../i18n/utils';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = getDictionary(lang);
+const a = t.about;
+const bookingHref = getBookingHref(lang);
+const bookingExternal = isExternalUrl(bookingHref);
+---
+<BaseLayout title={a.pageTitle} description={a.metaDescription} lang={lang}>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <!-- Profile Hero -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 mb-12">
+      {siteConfig.profile.hasHeadshot ? (
+        <img
+          src={siteConfig.profile.headshotPath}
+          alt={siteConfig.profile.headshotAlt}
+          width="96"
+          height="96"
+          class="w-24 h-24 rounded-2xl object-cover border-2 border-blue-600/20 dark:border-blue-400/30 shadow-md shrink-0"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class="w-24 h-24 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-600 flex items-center justify-center text-white font-extrabold text-3xl shadow-md shrink-0"
+        >
+          {siteConfig.brand.monogram}
+        </div>
+      )}
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-2">
+          Tampa Bay, FL • English &amp; Español
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          {siteConfig.brand.name}
+        </h1>
+        <p class="text-base sm:text-lg text-blue-700 dark:text-blue-400 font-medium mt-1">
+          {a.roleSubtitle}
+        </p>
+      </div>
+    </div>
+
+    <!-- Intro -->
+    <p class="text-lg sm:text-xl text-slate-700 dark:text-slate-200 leading-relaxed mb-10">
+      {a.introParagraph}
+    </p>
+
+    <!-- Story Card -->
+    <section class="p-7 sm:p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 mb-12">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-5">{a.storyTitle}</h2>
+      <div class="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed text-base">
+        {a.storyParagraphs.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+    </section>
+
+    <!-- 4-Category Capabilities Grid -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">{a.capabilitiesTitle}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {a.skillGroups.map((group) => (
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">{group.title}</h3>
+            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+              {group.items.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span aria-hidden="true" class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Tampa Bay Local Coverage -->
+    <section class="p-7 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-500/30 mb-12">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2.5">{a.localSection.title}</h2>
+      <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+        {a.localSection.body}
+      </p>
+    </section>
+
+    <!-- CTA -->
+    <section class="p-8 rounded-2xl bg-slate-900 dark:bg-blue-950/50 border border-slate-800 dark:border-blue-500/30 text-center">
+      <h2 class="text-2xl font-bold text-white mb-3">{a.cta.title}</h2>
+      <p class="text-slate-300 text-base mb-6 max-w-xl mx-auto">{a.cta.body}</p>
+      <a
+        href={bookingHref}
+        target={bookingExternal ? '_blank' : undefined}
+        rel={bookingExternal ? 'noopener noreferrer' : undefined}
+        class="inline-flex items-center px-6 py-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-colors"
+      >
+        {a.cta.button}
+      </a>
+    </section>
+  </div>
+</BaseLayout>
